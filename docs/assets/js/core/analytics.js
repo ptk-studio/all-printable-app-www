@@ -17,6 +17,9 @@
    - Interface choices — 'preset_applied', 'preset_locked', 'print',
      'copy_link', 'download_html', from core/studio.js: which maker, which
      layout, which paper size.
+   - Consent and Pro interest — 'consent_choice' (action: allow; a decline
+     records nothing, by design) and 'pro_click' (a click on any link to the
+     Pro page, with the page's maker). No parameters beyond the whitelist.
    - The subscription funnel — 'checkout_start', 'checkout_return',
      'checkout_error', 'pro_signin_start', 'pro_pending', 'billing_portal',
      'pro_activated', from pro.js and core/account.js.
@@ -123,6 +126,7 @@ window.AP = window.AP || {};
       if (granted()) load();
       AP.analytics.track('page_view', { maker: AP.analytics.maker });
       renderBanner();
+      watchProLinks();
     },
 
     track: function (name, params) {
@@ -135,7 +139,11 @@ window.AP = window.AP || {};
 
     setConsent: function (yes) {
       remember(yes ? 'yes' : 'no');
-      if (yes) { load(); AP.analytics.track('page_view', { maker: AP.analytics.maker }); }
+      if (yes) {
+        load();
+        AP.analytics.track('consent_choice', { action: 'allow' });
+        AP.analytics.track('page_view', { maker: AP.analytics.maker });
+      }
       var bar = document.getElementById('consent-bar');
       if (bar) bar.remove();
       var link = document.getElementById('privacy-link');
@@ -144,6 +152,24 @@ window.AP = window.AP || {};
 
     isOn: granted
   };
+
+  /* One delegated listener: any link to the Pro page counts as a click of
+     interest. Sent only when consent is on (track() checks). */
+  var proWatched = false;
+  function watchProLinks() {
+    if (proWatched) return;
+    proWatched = true;
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var path;
+      try { path = new URL(a.getAttribute('href'), location.href).pathname; }
+      catch (err) { return; }
+      if (/^\/pro\/?$/.test(path) && AP.analytics.maker !== 'pro') {
+        AP.analytics.track('pro_click');
+      }
+    });
+  }
 
   function privacyLabel() {
     return granted() ? 'Usage stats: on' : 'Usage stats: off';
