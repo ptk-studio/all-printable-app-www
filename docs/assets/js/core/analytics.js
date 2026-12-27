@@ -244,8 +244,8 @@ window.AP = window.AP || {};
     document.body.appendChild(bar);
   }
 
-  /* A permanent way to change the answer, dropped into any .site-footer or
-     the sidebar foot. */
+  /* A permanent way to change the answer, in the .site-footer or the
+     sidebar foot. */
   AP.analytics.consentLink = function () {
     var a = document.createElement('button');
     a.id = 'privacy-link';
@@ -255,8 +255,24 @@ window.AP = window.AP || {};
     a.addEventListener('click', function () {
       AP.analytics.setConsent(!granted());
       a.textContent = privacyLabel();
-      AP.toast(granted() ? 'Usage stats on — thank you' : 'Usage stats off');
+      /* Content pages do not load util.js; the label alone tells them. */
+      if (AP.toast) AP.toast(granted() ? 'Usage stats on — thank you' : 'Usage stats off');
     });
     return a;
   };
+
+  /* Every page that loads this file gets the switch at the bottom. Pages
+     with their own slot (the makers, the all-printable.com home page) have
+     filled it by DOMContentLoaded and are left alone. */
+  function mountFooterLink() {
+    if (document.getElementById('privacy-link')) return;
+    var foot = document.querySelector('.site-footer .row-wrap') ||
+      document.querySelector('.site-footer');
+    if (foot) foot.appendChild(AP.analytics.consentLink());
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountFooterLink);
+  } else {
+    mountFooterLink();
+  }
 })();

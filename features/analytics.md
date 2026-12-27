@@ -20,7 +20,10 @@ true, and the copy was corrected where it had become imprecise.
   the page makes *zero* external requests and sets zero cookies.
 - **Do Not Track and Global Privacy Control are honoured as a no**, and the
   banner is not even shown. The footer control cannot turn statistics on either.
-- **The choice is reversible** from a control on the home page and in each maker.
+- **The choice is reversible** from a control at the
+  bottom of every page that loads analytics (`analytics.js` adds it to the footer).
+  The choice is per origin: all-printable.com and app.all-printable.com each keep
+  their own.
   Switching off takes effect without a reload, in every open tab: the Google code
   already on the page is disabled, hits it had already batched are dropped, and an
   SDK still on its way is never started.
