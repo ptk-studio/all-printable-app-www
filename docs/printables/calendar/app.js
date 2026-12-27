@@ -125,6 +125,7 @@
 
   var studio = AP.studio({
     key: 'calendar',
+    localOnly: ['photoData'],
     defaults: DEFAULTS,
     init: function (s) {
       var now = AP.today();

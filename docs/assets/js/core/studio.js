@@ -16,7 +16,8 @@
        pageRule:   function (state) { ... },   -> '@page { ... }'
        filename:   function (state) { ... },
        outputs:    { margin: function (v) { ... } },   range read-outs
-       onState:    function (state) {}         optional hook
+       onState:    function (state) {},        optional hook
+      localOnly:  ['photoData']               kept out of the address and links
      })
 
    Control conventions in the markup:
@@ -67,6 +68,32 @@ AP.studio = function (config) {
     return v;
   }
 
+  /* ---- what stays on this device ------------------------------------------ */
+  /* The address is also the share link, so keys in config.localOnly (the
+     calendar's photo) are blanked in it. */
+  function linkHash(s) {
+    var out = clone(s);
+    (config.localOnly || []).forEach(function (p) { setPath(out, p, ''); });
+    return AP.encodeState(out);
+  }
+  function localValues(s) {
+    var out = {};
+    (config.localOnly || []).forEach(function (p) { if (getPath(s, p)) out[p] = getPath(s, p); });
+    return out;
+  }
+  /* Put them back when this device is reopening its own address: from the
+     history entry (a reload, at any size), else from the last local copy if it
+     is the very design the address describes. */
+  function restoreLocal(s, hash) {
+    var kept = history.state && history.state.localOnly;
+    if (!kept) {
+      var last = AP.store.get(LAST_KEY, null);
+      if (last && linkHash(last) === hash) kept = localValues(last);
+    }
+    Object.keys(kept || {}).forEach(function (p) { if (!getPath(s, p)) setPath(s, p, kept[p]); });
+    return s;
+  }
+
   /* ---- state ------------------------------------------------------------- */
   function freshState() {
     var s = clone(config.defaults);
@@ -77,7 +104,7 @@ AP.studio = function (config) {
     var hash = location.hash.replace(/^#c=/, '');
     if (hash) {
       var decoded = AP.decodeState(hash);
-      if (decoded) return merge(freshState(), decoded);
+      if (decoded) return restoreLocal(merge(freshState(), decoded), hash);
     }
     /* ?preset=<name> lets the catalogue deep-link straight into a setup. */
     var want = (location.search.match(/[?&]preset=([^&]+)/) || [])[1];
@@ -272,8 +299,12 @@ AP.studio = function (config) {
   function changed() {
     syncUI();
     AP.store.set(LAST_KEY, state);
-    try { history.replaceState(null, '', '#c=' + AP.encodeState(state)); }
-    catch (e) { /* very long inputs can overflow the URL; local save still holds */ }
+    var link = '#c=' + linkHash(state);
+    try { history.replaceState({ localOnly: localValues(state) }, '', link); }
+    catch (e) {
+      /* very long inputs can overflow the URL; local save still holds */
+      try { history.replaceState(null, '', link); } catch (e2) {}
+    }
     render();
   }
 
@@ -317,7 +348,11 @@ AP.studio = function (config) {
       track('copy_link', sheetFacts());
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(location.href).then(
-          function () { AP.toast('Link copied — it restores every setting'); },
+          function () {
+            AP.toast(Object.keys(localValues(state)).length
+              ? 'Link copied — your photo is not in it'
+              : 'Link copied — it restores every setting');
+          },
           function () { AP.toast('Copy failed; the address bar holds the link'); });
       } else AP.toast('The address bar holds your shareable link');
     });

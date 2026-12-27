@@ -510,10 +510,17 @@ window.AP = window.AP || {};
     },
 
     saveDesign: function (maker, name, state) {
+      var json = JSON.stringify(state);
+      /* Firestore refuses a document over 1 MiB; leave room for the other fields. */
+      if (new Blob([json]).size > 1000000) {
+        return Promise.reject(new Error(state.photoData
+          ? 'the photo is too large to save. Choose a smaller one.'
+          : 'this design is too large to save.'));
+      }
       if (!current) return Promise.reject(new Error('not signed in'));
       var col = mods.db.collection(db, 'users', current.uid, 'designs');
       return mods.db.addDoc(col, {
-        maker: maker, name: name, state: JSON.stringify(state), saved: Date.now()
+        maker: maker, name: name, state: json, saved: Date.now()
       });
     },
 
