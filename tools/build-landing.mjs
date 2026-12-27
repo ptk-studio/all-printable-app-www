@@ -23,6 +23,11 @@ const categories = sandbox.window.AP.CATEGORIES;
 
 const ALL_PRESETS = loadPresets();
 
+/* The maker's own holiday engine, so a listed date is the date it prints. */
+for (const file of ['docs/assets/js/core/util.js', 'docs/printables/calendar/holidays.js']) {
+  new Function('window', 'AP', readFileSync(file, 'utf8'))(sandbox.window, AP);
+}
+
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -101,6 +106,55 @@ function seasonBlock(c, maker, up) {
 `;
 }
 
+const LIST_HEADINGS = {
+  US: 'United States federal holidays',
+  GB: 'England and Wales bank holidays'
+};
+
+const longDate = (key) => new Date(`${key}T12:00:00Z`).toLocaleDateString('en-GB',
+  { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(',', '');
+
+/* One row per holiday, on the day taken off. The following year is computed too
+   because its 1 January can be observed on 31 December of this one. */
+function holidayRows(country, year) {
+  const rows = [];
+  for (const y of [year, year + 1]) {
+    const byName = new Map();
+    for (const [key, holidays] of Object.entries(AP.holidays.forYear(y, { countries: [country] }))) {
+      for (const h of holidays) {
+        const name = h.name.replace(/ \(observed\)$/, '');
+        const row = byName.get(name) ?? { name };
+        row[h.observed ? 'off' : 'date'] = key;
+        byName.set(name, row);
+      }
+    }
+    for (const r of byName.values()) {
+      const day = r.off ?? r.date;
+      if (day.startsWith(`${year}-`)) rows.push({ ...r, day });
+    }
+  }
+  return rows.sort((a, b) => a.day.localeCompare(b.day));
+}
+
+function holidayBlock(c) {
+  const list = c.holidayList;
+  if (!list) return '';
+  const tables = list.countries.map((id) => `
+    <h3>${esc(LIST_HEADINGS[id])}, ${list.year}</h3>
+    <table class="lp-specs">
+      ${holidayRows(id, list.year).map((r) => `<tr><th>${esc(r.name)}</th><td>${esc(longDate(r.day))}${
+        r.off && r.date ? esc(` (observed; the holiday is ${longDate(r.date)}${
+          r.date.startsWith(`${list.year}-`) ? '' : ` ${r.date.slice(0, 4)}`})`)
+          : r.off ? ' (observed)' : ''}</td></tr>`).join('\n      ')}
+    </table>`).join('');
+  return `
+  <section class="section">
+    <h2>${list.year} public holidays: US and UK</h2>${tables}
+    <p>${esc(list.note)}</p>
+  </section>
+`;
+}
+
 function page(entry, c) {
   /* The home page no longer lists every printable, so the crumb and the nav
      point at the category's own page rather than an anchor on the home page. */
@@ -111,8 +165,12 @@ function page(entry, c) {
      shows and bought nothing: nobody searches the brand, and og:site_name
      already carries it for the share cards. Eighteen of the 41 titles were over
      length and seven of them were over only because of this (#53). */
-  const title = `${c.h1} — free, true to size`;
+  /* `title`, `meta` and `heading` override what a result, a share card and the
+     H1 say. The lead paragraph and the structured data keep `h1` and `desc`. */
+  const title = c.title ?? `${c.h1} — free, true to size`;
+  const shareTitle = c.title ?? c.h1;
   const desc = descriptionOf(c);
+  const meta = c.meta ?? desc;
   const shot = pngSize(`docs/assets/previews/${entry.id}.png`);
   const shotUrl = `${SITE}/assets/previews/${entry.id}.png`;
 
@@ -149,20 +207,20 @@ function page(entry, c) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<meta name="description" content="${esc(desc)}">
+<meta name="description" content="${esc(meta)}">
 <link rel="canonical" href="${SITE}/${entry.id}/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="All Printable">
-<meta property="og:title" content="${esc(c.h1)}">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(shareTitle)}">
+<meta property="og:description" content="${esc(meta)}">
 <meta property="og:url" content="${SITE}/${entry.id}/">
 ${shot ? `<meta property="og:image" content="${shotUrl}">
 <meta property="og:image:width" content="${shot.w}">
 <meta property="og:image:height" content="${shot.h}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${shotUrl}">` : '<meta name="twitter:card" content="summary">'}
-<meta name="twitter:title" content="${esc(c.h1)}">
-<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:title" content="${esc(shareTitle)}">
+<meta name="twitter:description" content="${esc(meta)}">
 <link rel="stylesheet" href="../assets/css/base.css">
 <link rel="stylesheet" href="../assets/css/home.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='6' width='26' height='23' rx='3' fill='none' stroke='%23b4472e' stroke-width='2.5'/><path d='M3 13h26' stroke='%23b4472e' stroke-width='2.5'/><path d='M10 3v6M22 3v6' stroke='%23b4472e' stroke-width='2.5' stroke-linecap='round'/></svg>">
@@ -187,7 +245,7 @@ ${shot ? `<meta property="og:image" content="${shotUrl}">
 
   <div class="lp-hero">
     <div class="lp-hero-copy">
-      <h1>${esc(c.h1)}</h1>
+      <h1>${esc(c.heading ?? c.h1)}</h1>
       <p class="lp-intro">${esc(c.intro)}</p>
       <p class="lp-cta">
         <a class="btn btn-primary" href="${esc(maker)}">Open the maker</a>
@@ -216,7 +274,7 @@ ${shot ? `<meta property="og:image" content="${shotUrl}">
       </table>
     </div>
   </section>
-${seasonBlock(c, maker, '../')}
+${holidayBlock(c)}${seasonBlock(c, maker, '../')}
   <section class="lp-print">
     <h2>Printing it correctly</h2>
     <p>Choose <b>Print</b>, then pick <b>Save as PDF</b> as the destination if you want a file.
@@ -294,7 +352,7 @@ const overLong = [];
 for (const entry of printables) {
   const c = copy[entry.id];
   if (!c || entry.status !== 'live' || !entry.href) continue;
-  const n = descriptionOf(c).length;
+  const n = Math.max(descriptionOf(c).length, (c.meta ?? '').length);
   if (n > DESC_MAX) overLong.push({ id: entry.id, n });
 }
 if (overLong.length) {

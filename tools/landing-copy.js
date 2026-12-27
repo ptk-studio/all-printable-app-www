@@ -33,6 +33,7 @@
 module.exports = {
 
   calendar: {
+    title: 'Free printable calendar maker — any month or year',
     search: 'printable calendar',
     /* "Printable calendar", not "Printable calendar maker". The maker page's
        own H1 is "Calendar maker", and these were the last pair on the site
@@ -63,6 +64,9 @@ module.exports = {
   },
 
   '2027-calendar': {
+    title: 'Printable 2027 calendar — free, month by month',
+    meta: 'Print the 2027 calendar free, a month to a page, on Letter, A4 or 16 other papers, or save it as a PDF. Add birthdays and your country\'s holidays.',
+    heading: 'Printable 2027 calendar',
     season: {
       h2: 'A 2027 calendar to give',
       text: 'Add your family\u2019s birthdays in the maker and they print on the right days of 2027: ' +
@@ -112,6 +116,9 @@ module.exports = {
   },
 
   '2027-january-calendar': {
+    title: 'Printable January 2027 calendar — free, one page',
+    meta: 'January 2027 on one page, free to print or save as a PDF. New Year\'s Day and MLK Day marked (US); holidays for 42 countries.',
+    heading: 'Printable January 2027 calendar',
     search: 'January 2027 calendar printable',
     h1: 'January 2027 calendar',
     intro: 'January 2027 on a single page, printed at the exact size you pick. It starts on a ' +
@@ -132,6 +139,14 @@ module.exports = {
   },
 
   '2027-calendar-with-holidays': {
+    title: '2027 calendar with holidays — free to print',
+    meta: 'A printable 2027 calendar with public holidays for the US, the UK and 40 other countries. Free, on any common paper size, or save it as a PDF.',
+    heading: '2027 calendar with holidays',
+    holidayList: {
+      countries: ['US', 'GB'],
+      year: 2027,
+      note: 'The UK list is for England and Wales. Scotland and Northern Ireland have different bank holidays.'
+    },
     search: '2027 calendar with holidays',
     h1: '2027 holiday calendar',
     intro: 'A 2027 calendar with the public holidays of the country you choose, worked out from ' +
