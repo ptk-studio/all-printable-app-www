@@ -19,14 +19,23 @@ true, and the copy was corrected where it had become imprecise.
   never fetched — no script, no cookie, no request. Verified: on a first visit
   the page makes *zero* external requests and sets zero cookies.
 - **Do Not Track and Global Privacy Control are honoured as a no**, and the
-  banner is not even shown.
-- **The choice is reversible** from a control in every footer and sidebar.
+  banner is not even shown. The footer control cannot turn statistics on either.
+- **The choice is reversible** from a control on the home page and in each maker.
+  Switching off takes effect without a reload, in every open tab: the Google code
+  already on the page is disabled, hits it had already batched are dropped, and an
+  SDK still on its way is never started.
 
 ## What is recorded
 
-Interface choices only: which maker, which preset, which layout, paper size,
-orientation, theme, page count. Events are `page_view`, `preset_applied`,
-`print`, `download_html`, `copy_link`.
+Page and feature use only: which page or maker, which preset, which layout,
+paper size, orientation, theme, page count. The events sent by the site's code:
+
+| Kind | Events |
+|---|---|
+| Arrivals | `page_view` |
+| Interface choices | `preset_applied`, `preset_locked`, `print`, `copy_link`, `download_html` |
+| Consent and Pro interest | `consent_choice` (only `allow`; a decline sends nothing), `pro_click` |
+| Subscription funnel | `checkout_start`, `checkout_return`, `checkout_error`, `pro_signin_start`, `pro_pending`, `billing_portal`, `pro_activated` |
 
 **Never the content.** Parameters are an allowlist, not a blocklist:
 
