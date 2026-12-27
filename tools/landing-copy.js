@@ -33,6 +33,7 @@
 module.exports = {
 
   calendar: {
+    title: 'Free printable calendar maker — any month or year',
     search: 'printable calendar',
     /* "Printable calendar", not "Printable calendar maker". The maker page's
        own H1 is "Calendar maker", and these were the last pair on the site
@@ -63,6 +64,9 @@ module.exports = {
   },
 
   '2027-calendar': {
+    title: 'Printable 2027 calendar — free, month by month',
+    meta: 'Print the 2027 calendar free, a month to a page, on Letter, A4 or 16 other papers, or save it as a PDF. Add birthdays and your country\'s holidays.',
+    heading: 'Printable 2027 calendar',
     season: {
       h2: 'A 2027 calendar to give',
       text: 'Add your family\u2019s birthdays in the maker and they print on the right days of 2027: ' +
@@ -112,6 +116,9 @@ module.exports = {
   },
 
   '2027-january-calendar': {
+    title: 'Printable January 2027 calendar — free, one page',
+    meta: 'January 2027 on one page, free to print or save as a PDF. New Year\'s Day and MLK Day marked (US); holidays for 42 countries.',
+    heading: 'Printable January 2027 calendar',
     search: 'January 2027 calendar printable',
     h1: 'January 2027 calendar',
     intro: 'January 2027 on a single page, printed at the exact size you pick. It starts on a ' +
@@ -132,6 +139,14 @@ module.exports = {
   },
 
   '2027-calendar-with-holidays': {
+    title: '2027 calendar with holidays — free to print',
+    meta: 'A printable 2027 calendar with public holidays for the US, the UK and 40 other countries. Free, on any common paper size, or save it as a PDF.',
+    heading: '2027 calendar with holidays',
+    holidayList: {
+      countries: ['US', 'GB'],
+      year: 2027,
+      note: 'The UK list is for England and Wales. Scotland and Northern Ireland have different bank holidays.'
+    },
     search: '2027 calendar with holidays',
     h1: '2027 holiday calendar',
     intro: 'A 2027 calendar with the public holidays of the country you choose, worked out from ' +
@@ -154,6 +169,9 @@ module.exports = {
   },
 
   'weekly-planner': {
+    title: 'Free Printable Weekly Planner — Any Paper Size',
+    meta: 'Free printable weekly planner: a week to a page, as open space or hourly slots. Prints true to size on Letter, A4 and 16 other papers.',
+    heading: 'Free printable weekly planner',
     search: 'printable weekly planner',
     h1: 'Printable weekly planner',
     intro: 'A week to a page, either as open writing space or with hourly time slots. ' +
@@ -177,6 +195,9 @@ module.exports = {
   },
 
   'daily-planner': {
+    title: 'Free Printable Daily Planner — Time-Blocked Day',
+    meta: 'Free printable daily planner with a time-blocked schedule beside your priorities and notes. Slide the split to suit your day. Any paper size.',
+    heading: 'Free printable daily planner',
     search: 'printable daily planner',
     h1: 'Printable daily planner',
     intro: 'A time-blocked day beside the things you actually want to get done. ' +
@@ -232,6 +253,9 @@ module.exports = {
   },
 
   'graph-paper': {
+    title: 'Free Printable Graph Paper — True 5 mm Squares',
+    meta: 'Print free graph paper at the exact spacing you choose, so 5 mm squares measure 5 mm, not 4.8. Any paper size, as a PDF.',
+    heading: 'Free printable graph paper',
     search: 'printable graph paper',
     h1: 'Printable graph paper',
     intro: 'Squared paper at the spacing you ask for, drawn as vectors on a sheet that carries ' +
@@ -480,6 +504,9 @@ module.exports = {
   },
 
   'packing-list': {
+    title: 'Free Printable Packing List — Sized to Your Trip',
+    meta: 'Free printable packing list by category, with quantity hints for the nights you are away and blank lines to add your own. Prints at true size.',
+    heading: 'Free printable packing list',
     season: {
       h2: 'Your goals for 2027',
       text: 'The same checklist maker, set up for the New Year: five headings (health, money, family, ' +
@@ -511,6 +538,10 @@ module.exports = {
   },
 
   flashcards: {
+    title: 'Free Printable Flashcards — Double-Sided, Aligned',
+    meta: 'Print free double-sided flashcards where the backs land on the right cards. Long-edge flip handled for you. Any paper size.',
+    heading: 'Free printable flashcards',
+    also: { lead: 'More printables for study', links: [['graph-paper', 'free printable graph paper']] },
     search: 'printable flashcards',
     h1: 'Printable flashcards',
     intro: 'Double-sided flashcards where the backs actually land on the right cards. ' +
@@ -535,6 +566,8 @@ module.exports = {
   },
 
   'times-tables': {
+    title: 'Printable times tables and math drills — free, true to size',
+    shareTitle: 'Printable times tables and math drills',
     search: 'printable times tables',
     h1: 'Printable times tables and maths drills',
     intro: 'Drill sheets with a separate answer key, plus the classic multiplication grid ' +
@@ -711,6 +744,10 @@ module.exports = {
   },
 
   'place-cards': {
+    title: 'Free Printable Place Cards — From a Guest List',
+    meta: 'Make free printable place cards from a guest list. Tent-fold cards print so both sides read the right way up once folded. Any paper size.',
+    heading: 'Free printable place cards',
+    also: { lead: 'More printables for trips and events', links: [['packing-list', 'free printable packing list']] },
     search: 'printable place cards',
     h1: 'Printable place cards',
     intro: 'Tent-fold place cards from a guest list. The top half prints upside down on ' +
@@ -730,6 +767,10 @@ module.exports = {
   },
 
   labels: {
+    title: 'Free Printable Address Labels — Avery 5160 and More',
+    meta: 'Print address labels free on Avery 5160, 5161, 5162, 5163, 5164 or A4 L7160 sheets. Type the list once; a nudge control fixes printer drift.',
+    heading: 'Free printable address labels',
+    also: { lead: 'More printables for trips and events', links: [['packing-list', 'free printable packing list']] },
     search: 'printable address labels',
     h1: 'Printable address labels',
     intro: 'Address labels matched to real Avery die-cut stock — 5160, 5161, 5162, 5163, ' +
