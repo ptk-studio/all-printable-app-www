@@ -184,8 +184,8 @@ window.AP = window.AP || {};
     bar.id = 'consent-bar';
     bar.className = 'consent-bar no-print';
     bar.innerHTML =
-      '<p>Nothing you make here leaves your device. May we count anonymous page ' +
-      'and feature usage, so we know which printables to build next? ' +
+      '<p>What you make stays on your device unless you save it to an account. ' +
+      'May we count page and feature usage, so we know which printables to build next? ' +
       'Never your content. <a href="/privacy/">Privacy</a></p>' +
       '<div class="consent-actions">' +
         '<button class="btn btn-sm" data-consent="no">No thanks</button>' +

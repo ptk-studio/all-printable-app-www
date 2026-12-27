@@ -318,8 +318,12 @@ meant to become a paid feature; the seam is a single predicate. See
 ## Analytics
 
 Firebase / GA4, opt-in only: nothing loads and no cookie is set until a visitor
-agrees, and only interface choices are recorded — never the content of any
-field. See `features/analytics.md`.
+agrees. It then records pages opened; maker, preset, layout, paper size and
+similar settings; print, download and copy-link; Pro clicks and sign-in starts;
+checkout and billing steps; and the consent itself. Google Analytics adds its own
+data (browser, device, language, approximate location, referrer, scrolls,
+outbound clicks). Never the content of any field, an email or payment details.
+See `features/analytics.md`.
 
 ## Printing
 

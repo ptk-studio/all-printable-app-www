@@ -246,7 +246,7 @@ module.exports = {
     specs: [['Meal slots', 'Up to 6'], ['Shopping columns', '1–4'], ['Paper sizes', '18']],
     faq: [
       ['Can I plan more than a week?', 'Print several sheets; each one covers seven days.'],
-      ['Does the shopping list fill itself?', 'No — it prints blank. Nothing you type is stored or processed anywhere.'],
+      ['Does the shopping list fill itself?', 'No — it prints blank.'],
       ['Can I plan dinners only?', 'Yes. The meal slots are yours to name, so a single row called Dinner is a valid sheet.'],
       ['Which day does the week start on?', 'Monday, Sunday or Saturday — whichever you set.']
     ]
