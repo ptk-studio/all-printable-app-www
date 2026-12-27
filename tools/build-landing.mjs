@@ -168,7 +168,7 @@ function page(entry, c) {
   /* `title`, `meta` and `heading` override what a result, a share card and the
      H1 say. The lead paragraph and the structured data keep `h1` and `desc`. */
   const title = c.title ?? `${c.h1} — free, true to size`;
-  const shareTitle = c.title ?? c.h1;
+  const shareTitle = c.shareTitle ?? c.title ?? c.h1;
   const desc = descriptionOf(c);
   const meta = c.meta ?? desc;
   const shot = pngSize(`docs/assets/previews/${entry.id}.png`);
@@ -297,7 +297,10 @@ ${holidayBlock(c)}${seasonBlock(c, maker, '../')}
     </div>
   </section>` : ''}
 
-  <p class="lp-cta lp-cta-end">
+  ${c.also ? `<p>${esc(c.also.lead)}: ${c.also.links.map(([id, text]) =>
+    `<a href="../${esc(id)}/">${esc(text)}</a>`).join(' · ')}</p>
+
+  ` : ''}<p class="lp-cta lp-cta-end">
     <a class="btn btn-primary" href="${esc(maker)}">Open the maker</a>
   </p>
 </div>
