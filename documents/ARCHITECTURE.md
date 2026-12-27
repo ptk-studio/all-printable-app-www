@@ -269,7 +269,9 @@ for saved designs (a Pro feature). Rules in §5.
 fetched, no cookie is set. Do Not Track and Global Privacy Control count as a "no", and the
 banner is not even shown, and no later click loads anything. Switching off takes effect without
 a reload, in every open tab (`ga-disable-<id>`, Google's opt-out switch, plus a guard on `fetch` and `sendBeacon` that drops
-hits the tag had already batched).
+hits the tag had already batched). The control is at the bottom of every page that loads
+`analytics.js`, which adds it to the footer. `localStorage` is per origin, so all-printable.com and
+app.all-printable.com each keep their own choice.
 
 What is recorded, **as of 2026-12-27**, is four kinds of thing:
 
