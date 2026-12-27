@@ -7,6 +7,8 @@
    - Nothing loads and no cookie is set until someone opts in. Decline, and
      the Firebase SDK is never even fetched.
    - The choice is remembered locally and can be changed from the footer.
+   - Do Not Track or Global Privacy Control means no, whatever is clicked.
+   - Switching off takes effect at once, in every open tab, with no reload.
 
    What is recorded, as of 2026-09-03, is three kinds of thing:
 
@@ -86,6 +88,37 @@ window.AP = window.AP || {};
            navigator.globalPrivacyControl === true;
   }
 
+  function allowed() { return granted() && !refused(); }
+
+  /* Code Google has already loaded sends on its own, without track().
+     'ga-disable-<id>' is Google's opt-out switch for that. */
+  function applyChoice() {
+    window['ga-disable-' + CONFIG.measurementId] = !allowed();
+    if (!allowed()) queue.length = 0;
+  }
+
+  /* The switch does not cover events Google's tag has already batched: it
+     still sends them a few seconds later. So while the choice is off, hits to
+     the collection hosts are dropped on the way out. Everything else passes. */
+  var HIT = /(^|\.)(google-analytics\.com|analytics\.google\.com|doubleclick\.net)$/;
+  var guarded = false;
+  function held(target) {
+    if (allowed()) return false;
+    try { return HIT.test(new URL(target && target.url || target, location.href).hostname); }
+    catch (e) { return false; }
+  }
+  function guardHits() {
+    if (guarded) return;
+    guarded = true;
+    var beacon = navigator.sendBeacon, request = window.fetch;
+    if (beacon) navigator.sendBeacon = function (url, data) {
+      return held(url) ? true : beacon.call(navigator, url, data);
+    };
+    if (request) window.fetch = function (input, init) {
+      return held(input) ? Promise.resolve(new Response(null, { status: 204 })) : request.call(window, input, init);
+    };
+  }
+
   function clean(params) {
     var out = {};
     Object.keys(params || {}).forEach(function (k) {
@@ -100,10 +133,13 @@ window.AP = window.AP || {};
   function load() {
     if (ready || logEventFn) return;
     logEventFn = true;   /* guard against a second load while importing */
+    guardHits();         /* before Google's code can take its own reference */
     Promise.all([
       import(SDK + 'firebase-app.js'),
       import(SDK + 'firebase-analytics.js')
     ]).then(function (mods) {
+      /* Switched off while the SDK was on its way: do not start it. */
+      if (!allowed()) { logEventFn = null; return; }
       var app = mods[0].initializeApp(CONFIG);
       analyticsRef = mods[1].getAnalytics(app);
       logEventFn = mods[1].logEvent;
@@ -130,7 +166,7 @@ window.AP = window.AP || {};
     },
 
     track: function (name, params) {
-      if (!granted() || refused()) return;
+      if (!allowed()) return;
       var payload = clean(params);
       if (AP.analytics.maker && !payload.maker) payload.maker = AP.analytics.maker;
       if (ready) logEventFn(analyticsRef, name, payload);
@@ -138,7 +174,9 @@ window.AP = window.AP || {};
     },
 
     setConsent: function (yes) {
+      if (refused()) yes = false;
       remember(yes ? 'yes' : 'no');
+      applyChoice();
       if (yes) {
         load();
         AP.analytics.track('consent_choice', { action: 'allow' });
@@ -152,6 +190,14 @@ window.AP = window.AP || {};
 
     isOn: granted
   };
+
+  /* The same choice, changed in another tab. */
+  window.addEventListener('storage', function (e) {
+    if (e.key !== CHOICE_KEY && e.key !== null) return;
+    applyChoice();
+    var link = document.getElementById('privacy-link');
+    if (link) link.textContent = privacyLabel();
+  });
 
   /* One delegated listener: any link to the Pro page counts as a click of
      interest. Sent only when consent is on (track() checks). */

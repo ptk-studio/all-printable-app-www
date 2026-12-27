@@ -265,18 +265,21 @@ for saved designs (a Pro feature). Rules in §5.
 
 **Analytics** — GA4, and *nothing loads until someone opts in*: decline and the SDK is never
 fetched, no cookie is set. Do Not Track and Global Privacy Control count as a "no", and the
-banner is not even shown.
+banner is not even shown, and no later click loads anything. Switching off takes effect without
+a reload, in every open tab (`ga-disable-<id>`, Google's opt-out switch, plus a guard on `fetch` and `sendBeacon` that drops
+hits the tag had already batched).
 
-What is recorded, **as of 2026-09-03**, is three kinds of thing:
+What is recorded, **as of 2026-12-27**, is four kinds of thing:
 
 | | Events | Where |
 |---|---|---|
 | **Arrivals** | `page_view` | `AP.analytics.init` runs on **41 pages**: 7 makers, 26 landing, 6 category, home, `/pro/`. That is every served page but one — see below |
 | **Interface choices** | `preset_applied`, `preset_locked`, `print`, `copy_link`, `download_html` | `core/studio.js` |
+| **Consent and Pro interest** | `consent_choice` (only `allow`), `pro_click` | `core/analytics.js` |
 | **The subscription funnel** | `checkout_start`, `checkout_return`, `checkout_error`, `pro_signin_start`, `pro_pending`, `billing_portal`, `pro_activated` | `pro.js`, `account.js` |
 
 **Never field contents** — no event text, habit names, addresses, word lists or photos.
-That holds across all three: parameters are **whitelisted, not filtered** (`ALLOWED` in
+That holds across all four: parameters are **whitelisted, not filtered** (`ALLOWED` in
 `core/analytics.js`), so a careless call site cannot leak a user's own text. The two the
 funnel added are closed sets, not free strings: `mode` is `functions`, `link` or `none`
 from `AP.account.checkoutMode()`, and `result` is read off the return URL but through a
