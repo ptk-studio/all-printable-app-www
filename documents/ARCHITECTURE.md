@@ -129,7 +129,9 @@ control event -> writeControl -> state -> changed()
 
 State lives in **three** places, in priority order on load:
 
-1. `#c=<encoded>` in the URL — this is what makes a link restore a whole design
+1. `#c=<encoded>` in the URL — this is what makes a link restore a design. Keys in a maker's
+   `localOnly` (the calendar photo) are blanked there; the same device gets them back from
+   `history.state` on reload, or from the local copy when it matches the address
 2. `?preset=<name>` — how the catalogue deep-links into a setup
 3. `ap.<key>.last` in localStorage — the last thing you had open
 
