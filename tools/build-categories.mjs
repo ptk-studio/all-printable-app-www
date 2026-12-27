@@ -84,6 +84,28 @@ function card(p, up) {
       </div>`;
 }
 
+/* Links named for what somebody would search for, which a card's title is not.
+   Paths are relative to the site root. */
+const NAMED_LINKS = {
+  'calendars-and-planners': [
+    ['weekly-planner/', 'free printable weekly planner'],
+    ['daily-planner/', 'free printable daily planner']
+  ],
+  'cards-and-labels': [
+    ['labels/', 'free printable address labels'],
+    ['place-cards/', 'free printable place cards']
+  ]
+};
+
+const MAKER_LINKS = [
+  ['printables/cards/', 'Cards & label maker'],
+  ['printables/forms/', 'Forms & planner maker'],
+  ['printables/worksheets/', 'Maths worksheet maker']
+];
+
+const linkRow = (links, up) => `<p class="cat-links">${links.map(([href, text]) =>
+  `<a href="${up}${href}">${esc(text)}</a>`).join('')}</p>`;
+
 function page(cat) {
   const items = printables.filter((p) => p.cat === cat.id);
   const live = items.filter(isLive);
@@ -170,7 +192,9 @@ function page(cat) {
 ${items.map((p) => card(p, '../')).join('\n')}
   </div>
 
-  ${proSections(items, '../')}
+  ${NAMED_LINKS[cat.slug] ? `<div style="margin-top:20px">${linkRow(NAMED_LINKS[cat.slug], '../')}</div>
+
+  ` : ''}${proSections(items, '../')}
 
   <section class="section">
     <div class="section-head">
@@ -308,6 +332,14 @@ ${items.map((p) => card(p, '')).join('\n')}
      setting lives in the link so you can come back to a sheet you liked.</p>
 
 ${sections}
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Makers</h2>
+      <p>Start from a blank sheet.</p>
+    </div>
+    ${linkRow(MAKER_LINKS, '')}
+  </section>
 
 ${proSections(printables, '')}
 </div>
