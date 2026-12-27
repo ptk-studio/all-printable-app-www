@@ -296,9 +296,19 @@ AP.studio = function (config) {
     return Math.min(availW / (dims.w * MM_PX), availH / (dims.h * MM_PX), 2);
   }
 
+  /* A photo can be too big for localStorage. The older copy must not stay
+     behind, or a new tab would bring back the photo it replaced: keep the
+     design without it, or nothing. */
+  function saveLocal() {
+    if (AP.store.set(LAST_KEY, state)) return;
+    var bare = clone(state);
+    (config.localOnly || []).forEach(function (p) { setPath(bare, p, ''); });
+    if (!AP.store.set(LAST_KEY, bare)) AP.store.del(LAST_KEY);
+  }
+
   function changed() {
     syncUI();
-    AP.store.set(LAST_KEY, state);
+    saveLocal();
     var link = '#c=' + linkHash(state);
     try { history.replaceState({ localOnly: localValues(state) }, '', link); }
     catch (e) {
